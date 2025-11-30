@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本周待办事项</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #4a00e0, #8e2de2);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .todo-list {
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .todo-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #4a00e0;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .todo-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .todo-text {
+            font-size: 16px;
+            color: #333;
+            flex-grow: 1;
+        }
+        
+        .delete-btn {
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .delete-btn:hover {
+            background-color: #ff3742;
+            transform: scale(1.05);
+        }
+        
+        .input-section {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .todo-input {
+            flex-grow: 1;
+            padding: 14px 18px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .todo-input:focus {
+            outline: none;
+            border-color: #4a00e0;
+            box-shadow: 0 0 0 2px rgba(74, 0, 224, 0.1);
+        }
+        
+        .add-btn {
+            background-color: #4a00e0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .add-btn:hover {
+            background-color: #3a00b0;
+            transform: translateY(-2px);
+        }
+        
+        .action-buttons {
+            padding: 0 20px 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .clear-all-btn {
+            background-color: #ff9f43;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 15px;
+            flex-grow: 1;
+            transition: all 0.3s;
+        }
+        
+        .clear-all-btn:hover {
+            background-color: #ff8c2a;
+        }
+        
+        .advanced-edit-btn {
+            background-color: #2ed573;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 15px;
+            flex-grow: 1;
+            transition: all 0.3s;
+        }
+        
+        .advanced-edit-btn:hover {
+            background-color: #25c75a;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+        
+        .empty-state img {
+            width: 120px;
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 12px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .input-section {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>本周待办事项</h1>
+            <p>高效管理您的一周任务</p>
+        </div>
+        
+        <div class="todo-list" id="todoList">
+            <!-- 待办事项将动态添加到这里 -->
+            <div class="empty-state" id="emptyState">
+                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTI0IDhIMzJWNjRIMjRWOFoiIGZpbGw9IiNEOEQ4RDgiLz4KPHBhdGggZD0iTTggMjRINjRWMzJIOFYyNFoiIGZpbGw9IiNEOEQ4RDgiLz4KPC9zdmc+Cg==" alt="空状态">
+                <p>暂无待办事项，添加一个任务开始吧！</p>
+            </div>
+        </div>
+        
+        <div class="input-section">
+            <input type="text" class="todo-input" id="todoInput" placeholder="请输入待办事项...">
+            <button class="add-btn" id="addBtn">添加</button>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="clear-all-btn" id="clearAllBtn">清空所有</button>
+            <button class="advanced-edit-btn" id="advancedEditBtn">高级编辑</button>
+        </div>
+    </div>
+
+    <script>
+        // 待办事项数据模型
+        class TodoModel {
+            constructor() {
+                this.todos = JSON.parse(localStorage.getItem('todos')) || [];
+            }
+            
+            // 保存到本地存储
+            saveToLocalStorage() {
+                localStorage.setItem('todos', JSON.stringify(this.todos));
+            }
+            
+            // 添加待办事项
+            addTodo(text) {
+                if (text.trim() === '') return false;
+                
+                const todo = {
+                    id: Date.now(),
+                    text: text.trim(),
+                    completed: false
+                };
+                
+                this.todos.push(todo);
+                this.saveToLocalStorage();
+                return true;
+            }
+            
+            // 删除待办事项
+            deleteTodo(id) {
+                this.todos = this.todos.filter(todo => todo.id !== id);
+                this.saveToLocalStorage();
+            }
+            
+            // 清空所有待办事项
+            clearAll() {
+                this.todos = [];
+                this.saveToLocalStorage();
+            }
+            
+            // 获取所有待办事项
+            getAllTodos() {
+                return this.todos;
+            }
+        }
+
+        // 待办事项视图
+        class TodoView {
+            constructor() {
+                this.todoList = document.getElementById('todoList');
+                this.todoInput = document.getElementById('todoInput');
+                this.addBtn = document.getElementById('addBtn');
+                this.clearAllBtn = document.getElementById('clearAllBtn');
+                this.advancedEditBtn = document.getElementById('advancedEditBtn');
+                this.emptyState = document.getElementById('emptyState');
+            }
+            
+            // 显示待办事项列表
+            displayTodos(todos) {
+                if (todos.length === 0) {
+                    this.emptyState.style.display = 'block';
+                    return;
+                }
+                
+                this.emptyState.style.display = 'none';
+                
+                this.todoList.innerHTML = '';
+                
+                todos.forEach(todo => {
+                    const todoItem = document.createElement('div');
+                    todoItem.className = 'todo-item';
+                    todoItem.dataset.id = todo.id;
+                    
+                    todoItem.innerHTML = `
+                        <span class="todo-text">${todo.text}</span>
+                        <button class="delete-btn">删除</button>
+                    `;
+                    
+                    this.todoList.appendChild(todoItem);
+                });
+            }
+            
+            // 获取输入框的值
+            getInputValue() {
+                return this.todoInput.value;
+            }
+            
+            // 清空输入框
+            clearInput() {
+                this.todoInput.value = '';
+            }
+            
+            // 绑定添加事件
+            bindAddTodo(handler) {
+                this.addBtn.addEventListener('click', () => {
+                    handler(this.getInputValue());
+                    this.clearInput();
+                });
+                
+                this.todoInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        handler(this.getInputValue());
+                        this.clearInput();
+                    }
+                });
+            }
+            
+            // 绑定删除事件
+            bindDeleteTodo(handler) {
+                this.todoList.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('delete-btn')) {
+                        const id = parseInt(e.target.closest('.todo-item').dataset.id);
+                        handler(id);
+                    }
+                });
+            }
+            
+            // 绑定清空所有事件
+            bindClearAll(handler) {
+                this.clearAllBtn.addEventListener('click', () => {
+                    if (confirm('确定要清空所有待办事项吗？此操作不可撤销。')) {
+                        handler();
+                    }
+                });
+            }
+            
+            // 绑定高级编辑事件
+            bindAdvancedEdit(handler) {
+                this.advancedEditBtn.addEventListener('click', handler);
+            }
+        }
+
+        // 待办事项控制器
+        class TodoController {
+            constructor(model, view) {
+                this.model = model;
+                this.view = view;
+                
+                // 初始化视图
+                this.onTodoListChanged();
+                
+                // 绑定事件
+                this.view.bindAddTodo(this.handleAddTodo.bind(this));
+                this.view.bindDeleteTodo(this.handleDeleteTodo.bind(this));
+                this.view.bindClearAll(this.handleClearAll.bind(this));
+                this.view.bindAdvancedEdit(this.handleAdvancedEdit.bind(this));
+            }
+            
+            // 处理添加待办事项
+            handleAddTodo(todoText) {
+                if (this.model.addTodo(todoText)) {
+                    this.onTodoListChanged();
+                }
+            }
+            
+            // 处理删除待办事项
+            handleDeleteTodo(id) {
+                this.model.deleteTodo(id);
+                this.onTodoListChanged();
+            }
+            
+            // 处理清空所有待办事项
+            handleClearAll() {
+                this.model.clearAll();
+                this.onTodoListChanged();
+            }
+            
+            // 处理高级编辑
+            handleAdvancedEdit() {
+                alert('高级编辑功能正在开发中，敬请期待！');
+            }
+            
+            // 当待办事项列表变化时更新视图
+            onTodoListChanged() {
+                this.view.displayTodos(this.model.getAllTodos());
+            }
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', () => {
+            const model = new TodoModel();
+            const view = new TodoView();
+            const controller = new TodoController(model, view);
+            
+            // 添加初始示例数据（如果本地存储为空）
+            if (model.getAllTodos().length === 0) {
+                model.addTodo('去图书馆学习');
+                model.addTodo('上羽毛球课');
+                model.addTodo('会议室开会');
+                controller.onTodoListChanged();
+            }
+        });
+    </script>
+</body>
+</html>
